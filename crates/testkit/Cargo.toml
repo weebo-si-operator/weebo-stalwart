@@ -16,3 +16,4 @@ weebo-kit-api = { workspace = true }
 weebo-kit-testkit = { workspace = true }
 reqwest = { workspace = true }
 serde_json = { workspace = true }
+tokio = { workspace = true }
