@@ -60,6 +60,8 @@ pub fn rule(
         namespaces,
         kinds,
         scopes,
+        // Exact names in every dimension, as before kit v0.34.0.
+        patterned: Default::default(),
         effect,
     }
 }
