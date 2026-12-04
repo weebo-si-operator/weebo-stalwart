@@ -41,7 +41,7 @@ struct Counting {
 
 #[async_trait::async_trait]
 impl RemoteGateway for Counting {
-    async fn ping(&self) -> Result<(), GatewayError> {
+    async fn ping(&self) -> Result<Option<String>, GatewayError> {
         self.inner.ping().await
     }
     async fn get_domain(&self, id: &str) -> Result<Option<RemoteDomain>, GatewayError> {
@@ -505,7 +505,7 @@ async fn accounts_against_a_real_stalwart() {
         // the role back, then the quota is reverted.
         testkit::polling::wait_for(&accounts, "alice", TIMEOUT, POLL, |a| {
             let (status, reason) = ready(a.status.as_ref())?;
-            (status == "False" && reason == "InstanceUnauthorized").then_some(())
+            (status == "False" && reason == "AccountOutranksKey").then_some(())
         })
         .await;
         live.admin_call(

@@ -77,9 +77,10 @@ weebo_kit_domain::reason_codes! {
         /// operator never adopts by name — `weebo-stalwart-importer` links
         /// an existing object to its CR.
         StalwartObjectAlreadyExists,
-        /// The schema Stalwart serves (`GET /api/schema`, its hash) is not
-        /// one this operator release was tested against: no write is
-        /// attempted until a release supports it.
+        /// The schema Stalwart serves (`GET /api/schema`) is not one this
+        /// operator release can speak (an unknown v0.16 hash, or a schema
+        /// without a property the operator uses): no write is attempted
+        /// until a release supports it.
         UnsupportedStalwartVersion,
         /// `spec.domainRef` names no `StalwartDomain`.
         DomainNotFound,
@@ -92,6 +93,16 @@ weebo_kit_domain::reason_codes! {
         /// Stalwart refused to delete the remote object: other objects
         /// still use it (`objectIsLinked`). Retried, never forced.
         ObjectIsLinked,
+        /// Stalwart 1.x refused to update or delete the account: it holds a
+        /// permission the instance's key lacks (a role such as `Admin`
+        /// given by hand), and a key can't grant what it doesn't hold.
+        /// Retried; clears once an administrator takes the permission back.
+        AccountOutranksKey,
+        /// The instance's server serves a 1.x management schema that has
+        /// every property the operator uses, but no operator release was
+        /// tested against it (a newer Stalwart): the operator writes to it
+        /// anyway. A condition of the instance.
+        UntestedStalwartSchema,
     }
 }
 
@@ -116,7 +127,8 @@ impl ReasonCode {
             | ReasonCode::Created
             | ReasonCode::DriftCorrected
             | ReasonCode::Deleted
-            | ReasonCode::Released => Severity::Advisory,
+            | ReasonCode::Released
+            | ReasonCode::UntestedStalwartSchema => Severity::Advisory,
             _ => Severity::Blocking,
         }
     }
@@ -144,7 +156,8 @@ mod tests {
                 &ReasonCode::Created,
                 &ReasonCode::DriftCorrected,
                 &ReasonCode::Deleted,
-                &ReasonCode::Released
+                &ReasonCode::Released,
+                &ReasonCode::UntestedStalwartSchema
             ]
         );
     }

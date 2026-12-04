@@ -63,6 +63,16 @@ pub const SUPPORTED_SCHEMAS: &[(&str, &str)] = &[(
     "v0.16.25 – v0.16.27",
 )];
 
+/// The 1.x schemas (OSS images) the contract and live suites passed on.
+/// Any other 1.x schema that passes [`check_v1_schema`] is spoken too, but
+/// its instance shows the `UntestedStalwartSchema` advisory until its hash
+/// is added here.
+pub const TESTED_V1_SCHEMAS: &[(&str, &str)] = &[
+    ("Vs6rUHr5JSrVQzgcqayih7qpEN0oU9lvZcA-0gO0E6M", "v1.0.0"),
+    ("fyG-0rY0Q0Zq2PwUyaVPqnGT0nyS7AYK5SCmreTDZXs", "v1.1.1"),
+    ("kwT7MmoeiBb3I_igtxtQv6B4rBeqrYXNI0Eb40_edhM", "v1.2.0"),
+];
+
 /// The releases the gate accepts, for its error message.
 const SUPPORTED_RELEASES: &str = "v0.16.25 – v0.16.27, 1.x";
 
@@ -155,8 +165,8 @@ pub type AppPasswordKeyLoader =
 pub struct JmapGateway {
     client: JmapClient,
     /// The `urn:stalwart:jmap` account, once the session and the schema
-    /// were checked.
-    account: OnceCell<String>,
+    /// were checked, and why that schema is untested (`None`: tested).
+    account: OnceCell<(String, Option<String>)>,
     /// Where the App Password key comes from: `None` when the instance
     /// sets none.
     app_password_key: Option<AppPasswordKeyLoader>,
@@ -215,17 +225,31 @@ impl JmapGateway {
     // account rather than left out (Stalwart would default it).
     /// The session's account, after the schema check (once per gateway).
     async fn account(&self) -> Result<&str, GatewayError> {
+        self.checked().await.map(|(account, _)| account.as_str())
+    }
+
+    /// The session's account and why its schema is untested, after the
+    /// schema check (once per gateway).
+    async fn checked(&self) -> Result<&(String, Option<String>), GatewayError> {
         self.account
             .get_or_try_init(|| async {
                 let (account, hash) =
                     tokio::try_join!(self.client.account_id(), self.client.schema_hash())?;
-                if !SUPPORTED_SCHEMAS.iter().any(|(h, _)| *h == hash) {
-                    self.check_schema(&hash).await?;
+                if SUPPORTED_SCHEMAS.iter().any(|(h, _)| *h == hash) {
+                    return Ok((account, None));
                 }
-                Ok(account)
+                self.check_schema(&hash).await?;
+                let untested = (!TESTED_V1_SCHEMAS.iter().any(|(h, _)| *h == hash)).then(|| {
+                    let tested: Vec<&str> = TESTED_V1_SCHEMAS.iter().map(|(_, v)| *v).collect();
+                    format!(
+                        "Stalwart serves management schema {hash:?}: it has every property the \
+                         operator uses, but this release was tested on Stalwart {} only",
+                        tested.join(", ")
+                    )
+                });
+                Ok((account, untested))
             })
             .await
-            .map(String::as_str)
     }
 
     /// A hash outside [`SUPPORTED_SCHEMAS`]: its schema, read once per
@@ -380,8 +404,8 @@ impl JmapGateway {
 
 #[async_trait::async_trait]
 impl RemoteGateway for JmapGateway {
-    async fn ping(&self) -> Result<(), GatewayError> {
-        self.account().await.map(|_| ())
+    async fn ping(&self) -> Result<Option<String>, GatewayError> {
+        self.checked().await.map(|(_, untested)| untested.clone())
     }
 
     async fn get_domain(&self, id: &str) -> Result<Option<RemoteDomain>, GatewayError> {

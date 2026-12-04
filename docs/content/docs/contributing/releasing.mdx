@@ -70,9 +70,12 @@ The operator checks the management schema before it writes
   every property the gateway uses (`check_v1_schema`). Stalwart does not
   state its version over HTTP, so the schema is the only signal.
 
-A new 1.x release needs no operator release. Run the contract and live
-suites against the new image anyway, because a 1.x release can change
-behavior without a schema change. A Stalwart 2.0 that keeps every property
+A new 1.x release needs no operator release, but its instances show the
+`UntestedStalwartSchema` condition until its hash is in
+`TESTED_V1_SCHEMAS`. Run the contract and live suites against the new
+image, because a 1.x release can change behavior without a schema change,
+then add the hash it serves (the last segment of `GET /api/schema`'s
+redirect) and release. A Stalwart 2.0 that keeps every property
 passes the check, so test it before you upgrade the clusters.
 
 ## Changing the chart

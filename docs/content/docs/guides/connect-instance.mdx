@@ -102,6 +102,11 @@ why:
 | `InstanceUnauthorized` | Stalwart refused the key (401/403): it was revoked, or it lacks permissions |
 | `UnsupportedStalwartVersion` | The server's schema is not one this release can speak (an unknown v0.16 hash, or a schema without a property the operator uses): run a supported Stalwart, or upgrade the operator |
 
+`Ready: True` can come with an `UntestedStalwartSchema` condition: the
+server runs a 1.x release this operator release was not tested on. The
+operator still works with it; upgrade the operator when a release lists
+it, or keep Stalwart on a tested release.
+
 </Step>
 </Steps>
 
@@ -144,7 +149,7 @@ updated role.
 On Stalwart 1.x, a key also cannot update or delete an account that holds
 a permission that the key does not hold. If someone gives a managed account
 the `Admin` role by hand, the operator cannot put it back: the object
-reports `InstanceUnauthorized` until an administrator removes the role.
+reports `AccountOutranksKey` until an administrator removes the role.
 
 No `impersonate`, and no server setting is ever written by the operator.
 Without an OpenID Connect default directory, be aware that

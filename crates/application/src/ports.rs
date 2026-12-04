@@ -47,6 +47,10 @@ pub enum GatewayError {
     /// clears it.
     #[error("refused by Stalwart: {0}")]
     Invalid(String),
+    /// Stalwart 1.x refused to change an account holding a permission the
+    /// key lacks ("not authorized to grant").
+    #[error("refused by Stalwart: {0}")]
+    OutranksKey(String),
     /// The server's management schema is not one this release supports.
     #[error("{0}")]
     UnsupportedVersion(String),
@@ -69,6 +73,7 @@ impl GatewayError {
         match self {
             GatewayError::Unreachable(_) => ReasonCode::InstanceUnreachable,
             GatewayError::Unauthorized(_) => ReasonCode::InstanceUnauthorized,
+            GatewayError::OutranksKey(_) => ReasonCode::AccountOutranksKey,
             GatewayError::AlreadyExists(_) => ReasonCode::StalwartObjectAlreadyExists,
             GatewayError::Linked(_) => ReasonCode::ObjectIsLinked,
             GatewayError::Invalid(_) => ReasonCode::InvalidSpec,
@@ -88,7 +93,8 @@ impl GatewayError {
 pub trait RemoteGateway: Send + Sync {
     /// Whether the instance answers, accepts the token and serves a
     /// supported management schema (`UnsupportedVersion` otherwise).
-    async fn ping(&self) -> Result<(), GatewayError>;
+    /// `Some(why)` when that schema is accepted but untested.
+    async fn ping(&self) -> Result<Option<String>, GatewayError>;
 
     /// The domain `id`, `None` when there is none.
     async fn get_domain(&self, id: &str) -> Result<Option<RemoteDomain>, GatewayError>;
@@ -346,6 +352,7 @@ mod tests {
             ReasonCode::StalwartObjectAlreadyExists
         );
         assert_eq!(e(GatewayError::Linked), ReasonCode::ObjectIsLinked);
+        assert_eq!(e(GatewayError::OutranksKey), ReasonCode::AccountOutranksKey);
         assert_eq!(e(GatewayError::Invalid), ReasonCode::InvalidSpec);
         assert_eq!(
             e(GatewayError::UnsupportedVersion),

@@ -95,7 +95,7 @@ ideas behind the fields, start with [Concepts](/docs/concepts).`,
       {
         name: "weebo_stalwart_api_requests_total",
         type: "counter",
-        labels: "`method` (the JMAP method, e.g. `x:Account/set`, or `session`/`schema`), `outcome` (`ok`, `unreachable`, `unauthorized`, `not_found`, `already_exists`, `linked`, `invalid`, `unsupported_version`, `error`)",
+        labels: "`method` (the JMAP method, e.g. `x:Account/set`, or `session`/`schema`), `outcome` (`ok`, `unreachable`, `unauthorized`, `outranks_key`, `not_found`, `already_exists`, `linked`, `invalid`, `unsupported_version`, `error`)",
         description: "Stalwart API calls",
       },
       {
@@ -139,6 +139,10 @@ ideas behind the fields, start with [Concepts](/docs/concepts).`,
       DomainNotReady: "Fix the domain first; this one follows on its own",
       AccountNotFound: "Create the `StalwartAccount` in this namespace, or wait for it to be `Ready`",
       ObjectIsLinked: "Remove what still uses the object (a group's members); the deletion is retried",
+      AccountOutranksKey:
+        "Take back the permission given by hand (an `Admin` role) in Stalwart; or, if the User role gained permissions, create the operator key again (see [The API key](/docs/guides/connect-instance#the-api-key))",
+      UntestedStalwartSchema:
+        "Nothing urgent: upgrade the operator once a release was tested on this Stalwart, or keep Stalwart on a tested release",
     },
   },
 });

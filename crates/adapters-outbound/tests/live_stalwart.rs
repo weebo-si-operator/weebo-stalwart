@@ -390,7 +390,7 @@ mod accounts {
             // administrator takes the role back.
             assert!(matches!(
                 gw.update_account(&id, &patch).await,
-                Err(GatewayError::Unauthorized(m)) if m.contains("not authorized to grant")
+                Err(GatewayError::OutranksKey(m)) if m.contains("not authorized to grant")
             ));
             live.admin_call(
                 "x:Account/set",

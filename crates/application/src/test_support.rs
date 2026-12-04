@@ -53,12 +53,19 @@ pub struct FakeGateway {
     next_id: Mutex<u64>,
     failure: Mutex<Option<GatewayError>>,
     writes: Mutex<Vec<String>>,
+    /// What `ping` says of an accepted but untested schema.
+    untested_schema: Mutex<Option<String>>,
 }
 
 impl FakeGateway {
     /// Every call fails with `failure` until it is set back to `None`.
     pub fn fail_with(&self, failure: Option<GatewayError>) {
         *self.failure.lock().unwrap() = failure;
+    }
+
+    /// `ping` reports the schema untested (`Some(why)`) or not.
+    pub fn serve_untested_schema(&self, why: Option<String>) {
+        *self.untested_schema.lock().unwrap() = why;
     }
 
     pub fn domain(&self, id: &str) -> Option<RemoteDomain> {
@@ -394,8 +401,9 @@ fn fields(patch: &DomainPatch) -> Vec<&'static str> {
 
 #[async_trait::async_trait]
 impl RemoteGateway for FakeGateway {
-    async fn ping(&self) -> Result<(), GatewayError> {
-        self.check()
+    async fn ping(&self) -> Result<Option<String>, GatewayError> {
+        self.check()?;
+        Ok(self.untested_schema.lock().unwrap().clone())
     }
 
     async fn get_domain(&self, id: &str) -> Result<Option<RemoteDomain>, GatewayError> {

@@ -192,8 +192,15 @@ v0.16.27, v1.0.0, v1.1.1 and v1.2.0 (the test container's default since
 - **1.x escalation guard**: a key can't update nor destroy an account
   holding a permission the key lacks ("You are not authorized to grant
   permissions: …"). An account given `Admin` by hand is no longer
-  corrected: `InstanceUnauthorized` until an administrator takes the role
-  back.
+  corrected: `AccountOutranksKey` (a `forbidden` SetError saying "not
+  authorized to grant", `GatewayError::OutranksKey`) until an
+  administrator takes the role back.
+- **Untested 1.x**: a schema that passes `check_v1_schema` but whose hash
+  is not in `TESTED_V1_SCHEMAS` (OSS v1.0.0, v1.1.1, v1.2.0) is spoken, and
+  the instance shows the advisory condition `UntestedStalwartSchema`
+  (`ping` returns why). Departs from RFC 0001 D13 (an unknown hash was
+  blocking): a 1.x release appends to the schema, and blocking every one
+  would cost an operator release per Stalwart release.
 - **Q4 on 1.x**: unchanged (accepted at `RCPT`, bounced by DSN); an unknown
   recipient is `550 5.1.1` (was `5.1.2`). An App Password created by a key
   without `impersonate` is `accountNotFound` (was `forbidden`).
@@ -291,6 +298,9 @@ on the local instance, D18 three times). New:
 
 ## RFC discrepancies (the RFC is not edited)
 
+- D13: an unknown hash is blocking only for v0.16. A 1.x schema with every
+  property the gateway uses is spoken; untested, it is the advisory
+  `UntestedStalwartSchema` (see "Stalwart 1.x support").
 - `weebo.poc` is refused by Stalwart (unknown TLD); `.internal`, `.lan`,
   `.test`, `.home.arpa` work (or `weebo.poc` as a domain *alias*, before
   1.2.0).

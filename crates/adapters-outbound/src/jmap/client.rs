@@ -48,6 +48,7 @@ fn outcome_of<T>(result: &Result<T, GatewayError>) -> &'static str {
         Ok(_) => "ok",
         Err(GatewayError::Unreachable(_)) => "unreachable",
         Err(GatewayError::Unauthorized(_)) => "unauthorized",
+        Err(GatewayError::OutranksKey(_)) => "outranks_key",
         Err(GatewayError::NotFound(_)) => "not_found",
         Err(GatewayError::AlreadyExists(_)) => "already_exists",
         Err(GatewayError::Linked(_)) => "linked",
@@ -372,6 +373,15 @@ pub fn set_error(method: &str, error: &Value) -> GatewayError {
         Some("primaryKeyViolation") => GatewayError::AlreadyExists(why),
         Some("objectIsLinked") => GatewayError::Linked(why),
         Some("notFound") => GatewayError::NotFound(why),
+        // 1.x: the account holds a permission the key lacks.
+        Some("forbidden")
+            if error
+                .get("description")
+                .and_then(Value::as_str)
+                .is_some_and(|d| d.contains("not authorized to grant")) =>
+        {
+            GatewayError::OutranksKey(why)
+        }
         Some("forbidden") => GatewayError::Unauthorized(why),
         Some("invalidPatch" | "invalidProperties" | "validationFailed" | "invalidForeignKey") => {
             GatewayError::Invalid(why)
@@ -419,6 +429,14 @@ mod tests {
         assert!(matches!(
             e(json!({"type": "objectIsLinked"})),
             GatewayError::Linked(_)
+        ));
+        assert!(matches!(
+            e(json!({"type": "forbidden", "description": "You are not authorized to grant permissions: sysAdmin"})),
+            GatewayError::OutranksKey(m) if m.contains("sysAdmin")
+        ));
+        assert!(matches!(
+            e(json!({"type": "forbidden"})),
+            GatewayError::Unauthorized(_)
         ));
         assert!(matches!(
             e(json!({"type": "invalidPatch", "description": "Invalid domain name", "properties": ["name"]})),

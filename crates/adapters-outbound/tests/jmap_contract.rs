@@ -13,7 +13,7 @@
     reason = "test helpers: a panic is a failed test"
 )]
 
-use adapters_outbound::jmap::{MAX_BODY_BYTES, SUPPORTED_SCHEMAS};
+use adapters_outbound::jmap::{MAX_BODY_BYTES, SUPPORTED_SCHEMAS, TESTED_V1_SCHEMAS};
 use adapters_outbound::{JmapClient, JmapGateway};
 use application::ports::{GatewayError, RemoteGateway};
 use domain::mail_domain::{DesiredDomain, DkimManagement, SubAddressing, domain_patch};
@@ -190,9 +190,19 @@ async fn a_v1_schema_is_accepted_and_read_once_per_process() {
     let hash = "v1-accepted-QmY2xZ7Wb3a0pQ";
     let server = stalwart(hash).await;
     schema_document(&server, hash, v1_schema(), 1).await;
-    gateway(&server).ping().await.unwrap();
+    // Not one of TESTED_V1_SCHEMAS: spoken, but untested.
+    let untested = gateway(&server).ping().await.unwrap();
+    assert!(untested.is_some_and(|m| m.contains(hash) && m.contains("v1.2.0")));
     // A second gateway (the next reconcile) doesn't fetch it again.
     gateway(&server).ping().await.unwrap();
+}
+
+#[tokio::test]
+async fn a_tested_v1_schema_is_accepted_without_an_advisory() {
+    let hash = TESTED_V1_SCHEMAS[0].0;
+    let server = stalwart(hash).await;
+    schema_document(&server, hash, v1_schema(), 1).await;
+    assert_eq!(gateway(&server).ping().await.unwrap(), None);
 }
 
 #[tokio::test]
