@@ -2,20 +2,22 @@
 //! connectivity and token check, whose result every CR bound to it
 //! implicitly depends on.
 
+use domain::error::ReasonCode;
+
 use crate::ports::RemoteGateway;
 use crate::use_cases::Outcome;
 
 pub async fn reconcile_instance(gateway: &dyn RemoteGateway) -> Outcome {
     match gateway.ping().await {
-        Ok(()) => Outcome::synced(None, "Stalwart answers"),
+        Ok(None) => Outcome::synced(None, "Stalwart answers"),
+        Ok(Some(untested)) => Outcome::synced(None, "Stalwart answers")
+            .advise(ReasonCode::UntestedStalwartSchema, untested),
         Err(e) => Outcome::failed(e),
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use domain::error::ReasonCode;
-
     use super::*;
     use crate::ports::GatewayError;
     use crate::test_support::FakeGateway;
@@ -25,6 +27,22 @@ mod tests {
         let outcome = reconcile_instance(&FakeGateway::default()).await;
         assert_eq!(outcome.reason(), ReasonCode::Reconciled);
         assert_eq!(outcome.remote_id, None);
+        assert!(outcome.advisories.is_empty());
+    }
+
+    #[tokio::test]
+    async fn an_untested_schema_is_ready_with_an_advisory() {
+        let gateway = FakeGateway::default();
+        gateway.serve_untested_schema(Some("schema \"h\" untested".into()));
+        let outcome = reconcile_instance(&gateway).await;
+        assert_eq!(outcome.reason(), ReasonCode::Reconciled);
+        assert_eq!(
+            outcome.advisories,
+            [domain::Advisory {
+                reason: ReasonCode::UntestedStalwartSchema,
+                message: "schema \"h\" untested".into()
+            }]
+        );
     }
 
     #[tokio::test]

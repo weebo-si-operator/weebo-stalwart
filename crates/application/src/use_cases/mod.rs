@@ -15,7 +15,7 @@ pub mod reconcile_namespace_policy;
 pub mod reconcile_service_account;
 
 use domain::error::ReasonCode;
-use domain::{Drift, Failure, RemoteWrite};
+use domain::{Advisory, Drift, Failure, RemoteWrite};
 
 use crate::ports::{
     BoundInstance, ClusterError, GatewayError, GatewayFactoryError, InstanceError, instance_reason,
@@ -66,6 +66,8 @@ pub struct Outcome {
     /// The fields put back in their desired state (a `DriftCorrected`
     /// Event names them).
     pub drift: Drift,
+    /// Non-blocking conditions shown next to `Ready`.
+    pub advisories: Vec<Advisory>,
 }
 
 impl Outcome {
@@ -78,6 +80,7 @@ impl Outcome {
             ready: Ok(message.into()),
             write: None,
             drift: Drift::default(),
+            advisories: Vec::new(),
         }
     }
 
@@ -90,6 +93,7 @@ impl Outcome {
             ready: Err(failure.into()),
             write: None,
             drift: Drift::default(),
+            advisories: Vec::new(),
         }
     }
 
@@ -103,6 +107,15 @@ impl Outcome {
     pub fn corrected(mut self, drift: Drift) -> Self {
         self.write = Some(RemoteWrite::Drift);
         self.drift = drift;
+        self
+    }
+
+    /// Adds a non-blocking condition.
+    pub fn advise(mut self, reason: ReasonCode, message: impl Into<String>) -> Self {
+        self.advisories.push(Advisory {
+            reason,
+            message: message.into(),
+        });
         self
     }
 

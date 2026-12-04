@@ -318,7 +318,7 @@ where
         previous,
         StatusUpdate {
             ready: &outcome.ready,
-            advisories: &[],
+            advisories: &outcome.advisories,
             fields,
         },
     )
