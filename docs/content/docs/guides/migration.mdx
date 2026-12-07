@@ -126,7 +126,12 @@ reconcile creates an App Password of the operator's and writes it to the
 CR's targets, over what another tool wrote there (Terraform, a script), so
 **remove that tool's resource first** — for a Vault target, the resource
 writing `<pathPrefix>/<namespace>/smtp` — and restart the application once
-the new credentials are in place. The operator never touches the account's
+the new credentials are in place. On a Vault path the operator only writes
+its own keys (`username`, `password`): the other keys that tool wrote stay.
+A Kubernetes Secret that tool wrote is taken over only by the CR of the
+same name; another CR's target is refused until you set the
+`stalwart.weebo.io/owner: StalwartServiceAccount/<namespace>/<name>`
+annotation on it by hand. The operator never touches the account's
 password: it stops working once Stalwart's default directory is OpenID
 Connect (switch it after the import), or remove it in the web interface.
 
