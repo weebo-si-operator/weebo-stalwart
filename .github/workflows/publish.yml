@@ -28,7 +28,7 @@ permissions: {}
 jobs:
   publish:
     # shortcut: the kit's branch with `native`, until a kit release ships it.
-    uses: weebo-si-operator/weebo-operator-kit/.github/workflows/publish.yml@058e07aeb800d899542aaaa24c428c66de2e761b # feat/native-multiarch-fixes
+    uses: weebo-si-operator/weebo-operator-kit/.github/workflows/publish.yml@v0.38.0 # feat/native-multiarch-fixes
     permissions:
       contents: write
       packages: write

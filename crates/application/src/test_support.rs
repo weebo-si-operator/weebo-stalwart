@@ -884,6 +884,14 @@ impl crate::ports::SecretStore for VaultDefaultStore {
         self.0.exists(target, owner).await
     }
 
+    async fn read(
+        &self,
+        target: &api::common::SecretTarget,
+        owner: &crate::ports::SecretOwner<'_>,
+    ) -> Result<Option<BTreeMap<String, String>>, crate::ports::SecretStoreError> {
+        self.0.read(target, owner).await
+    }
+
     async fn delete(
         &self,
         target: &api::common::SecretTarget,

@@ -259,6 +259,9 @@ What changed:
 - **Importer (D21)**: still a forced rotation, now an App Password; a
   password Terraform set is left alone (it stops working once the default
   directory is OIDC — the live test checks it still logs in without OIDC).
+  Since kit v0.38.0 a Vault path Terraform wrote keeps its other keys (only
+  `username`/`password` are overwritten), and a Kubernetes Secret it wrote
+  is taken over only by the CR of the same name.
 - **Test container** (`.tasks/stalwart.yaml`): the operator account has no
   password; the recovery admin creates both keys with `accountId`;
   `.stalwart-test.env` gains `STALWART_APP_PASSWORD_TOKEN`
