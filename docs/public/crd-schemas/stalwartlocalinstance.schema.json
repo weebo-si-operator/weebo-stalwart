@@ -12,9 +12,11 @@
       "nullable": true,
       "properties": {
         "key": {
+          "description": "The key in the `Secret`'s `data` holding the value.",
           "type": "string"
         },
         "name": {
+          "description": "The `Secret`'s `metadata.name`, in the CR's own namespace.",
           "type": "string"
         }
       },
@@ -130,9 +132,11 @@
           "nullable": true,
           "properties": {
             "key": {
+              "description": "The key in the `Secret`'s `data` holding the value.",
               "type": "string"
             },
             "name": {
+              "description": "The `Secret`'s `metadata.name`, in the CR's own namespace.",
               "type": "string"
             }
           },
@@ -154,9 +158,11 @@
       "description": "An API key of Stalwart (sent as `Authorization: Bearer`), in a\n`Secret` of this namespace labelled\n`stalwart.weebo.io/instance-token: \"true\"` (without the label the\noperator doesn't read it). Read on every reconcile: rotating it\nneeds no restart.",
       "properties": {
         "key": {
+          "description": "The key in the `Secret`'s `data` holding the value.",
           "type": "string"
         },
         "name": {
+          "description": "The `Secret`'s `metadata.name`, in the CR's own namespace.",
           "type": "string"
         }
       },
