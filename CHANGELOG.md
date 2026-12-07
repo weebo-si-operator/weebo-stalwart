@@ -2,6 +2,26 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.6.0](https://github.com/weebo-si-operator/weebo-stalwart/compare/8ae7e9b7f84ba96f6f6982fa990d94738c631326..v0.6.0) - 2026-12-07
+#### Features
+- UntestedStalwartSchema advisory, AccountOutranksKey, native multi-arch publish - ([2244f2f](https://github.com/weebo-si-operator/weebo-stalwart/commit/2244f2f509d358a8368657344908cd25956f0e4a)) - Max Batleforc, Claude Opus 5.5
+- support Stalwart 1.x - ([fcb8f3f](https://github.com/weebo-si-operator/weebo-stalwart/commit/fcb8f3f47c29db03569e77837438b1150c153787)) - Nils Höller, Claude Opus 5.5
+#### Bug Fixes
+- (**deps**) in-range bump - ([bd42460](https://github.com/weebo-si-operator/weebo-stalwart/commit/bd424601afaba9d5a5907b0cb0ee9db90d6a99c4)) - Max Batleforc, Claude Opus 5.5
+- (**image**) core-runtime digest with pam-libs 1.7.2-4.2 (CVE-2026-137898) - ([eb1e186](https://github.com/weebo-si-operator/weebo-stalwart/commit/eb1e18654a5fa17136edfc31e23aad10df338855)) - Max Batleforc, Claude Opus 5.5
+#### Documentation
+- D21 under kit v0.38.0 secret ownership - ([9b582ba](https://github.com/weebo-si-operator/weebo-stalwart/commit/9b582ba3aac90d273bf0a4f5899f6264385ba54b)) - Max Batleforc, Claude Opus 5.5
+#### Build system
+- ![BREAKING](https://img.shields.io/badge/BREAKING-red) (**deps**) move to weebo-operator-kit v0.38.0 - ([cafbad4](https://github.com/weebo-si-operator/weebo-stalwart/commit/cafbad4b8342dab090201b048ae46f88c20b4151)) - Max Batleforc, Claude Opus 5.5
+#### Miscellaneous Chores
+- (**deps**) update yanked pin-project-lite and sha2 - ([0bf5897](https://github.com/weebo-si-operator/weebo-stalwart/commit/0bf58977f8add145d0c5676b217c6b666902d8b0)) - Max Batleforc, Claude Opus 5.5
+- (**deps**) weebo-operator-kit v0.34.0 (allow-list patterns per dimension) - ([b2cb594](https://github.com/weebo-si-operator/weebo-stalwart/commit/b2cb59463a859e1d5752c18498c417b9d44ecf68)) - Max Batleforc, Claude Fable 5.2
+- (**deps**) drop unused dependencies, clear cargo warnings - ([a78545e](https://github.com/weebo-si-operator/weebo-stalwart/commit/a78545e9d344fcdaffa9c9806124509fca769f95)) - Max Batleforc, Claude Opus 5.5
+- (**deps**) weebo-operator-kit v0.33.0 (kube 5, k8s-openapi 0.29) - ([63556c4](https://github.com/weebo-si-operator/weebo-stalwart/commit/63556c4f43e414d8b970013d6d8ad783b4d63c50)) - Max Batleforc, Claude Opus 5.5
+- (**deps**) mise upgrade - ([8ae7e9b](https://github.com/weebo-si-operator/weebo-stalwart/commit/8ae7e9b7f84ba96f6f6982fa990d94738c631326)) - Max Batleforc, Claude Opus 5.5
+
+- - -
+
 ## [v0.5.0](https://github.com/weebo-si-operator/weebo-stalwart/compare/edb3d735ba1b861e8aea7773bc0e1b61c18b212f..v0.5.0) - 2026-11-14
 #### Features
 - (**chart**) networkPolicy.kind CiliumNetworkPolicy (kit v0.32.0) - ([e5a3b00](https://github.com/weebo-si-operator/weebo-stalwart/commit/e5a3b00a0f3d382ac212dcc303f9178ebdceb4d8)) - Max Batleforc, Claude Opus 5.5
