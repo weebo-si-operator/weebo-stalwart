@@ -35,7 +35,7 @@ RUN find crates -name '*.rs' -exec touch {} + && \
 # Red Hat Hummingbird core runtime: minimal, continuously rebuilt for CVEs.
 # Grype reads its RPM database (Trivy doesn't know the OS); its accepted
 # findings are .grype.yaml's.
-FROM registry.access.redhat.com/hi/core-runtime:latest@sha256:6e28c6b2a47f5198d1c53f0f0b20b6fd17cfa086e93644d76aeeb68fb06473e0 AS runtime
+FROM registry.access.redhat.com/hi/core-runtime:latest@sha256:d3dc553c953284301f88a7bbb87e8facfa194933efa0af538fe81a2c3ce605ac AS runtime
 
 COPY --from=builder /build/target/release/weebo-stalwart-operator /usr/local/bin/operator
 # The linking tool, runnable from the same image.
