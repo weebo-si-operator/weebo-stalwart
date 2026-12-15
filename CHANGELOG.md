@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.6.1](https://github.com/weebo-si-operator/weebo-stalwart/compare/25932a722bc61ff44a384da77d10fa0f99970ac8..v0.6.1) - 2026-12-15
+#### Bug Fixes
+- (**image**) core-runtime of 2026-12-14, glibc findings accepted - ([25932a7](https://github.com/weebo-si-operator/weebo-stalwart/commit/25932a722bc61ff44a384da77d10fa0f99970ac8)) - Max Batleforc, Claude Opus 5.5
+
+- - -
+
 ## [v0.6.0](https://github.com/weebo-si-operator/weebo-stalwart/compare/8ae7e9b7f84ba96f6f6982fa990d94738c631326..v0.6.0) - 2026-12-07
 #### Features
 - UntestedStalwartSchema advisory, AccountOutranksKey, native multi-arch publish - ([2244f2f](https://github.com/weebo-si-operator/weebo-stalwart/commit/2244f2f509d358a8368657344908cd25956f0e4a)) - Max Batleforc, Claude Opus 5.5
